@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Post;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Inertia\Inertia;
 
@@ -76,7 +77,9 @@ class PostController extends Controller
      */
     public function edit(Post $post)
     {
-        //
+        return Inertia::render('posts/edit', [
+            'postData' => $post
+        ]);
     }
 
     /**
@@ -84,7 +87,33 @@ class PostController extends Controller
      */
     public function update(Request $request, Post $post)
     {
-        //
+        $request->validate([
+             'title' => ['required', 'string', 'max:255'],
+            'content' => ['required', 'string'],
+            'status' => ['required', 'string'],
+            'category' => ['required', 'string'],
+            'image' => ['nullable', 'image', 'max:2048']
+        ]);
+
+        $filePath = $post->image;
+
+        if ($request->has('image') && $request->image ==! null) {
+            $file = $request->file('image');
+            $filePath = $file->store('posts', 'public');
+            Storage::disk('public')->delete($post->image);
+        }
+
+        $post->update([
+            'title' => $request->title,
+            'slug' => Str::slug($request->title),
+            'content' => $request->content,
+            'status' => $request->status,
+            'category' => $request->category,
+            'image' => $filePath
+        ]);
+
+        return to_route('posts.index')->with('success', 'Post mis a jours.');
+
     }
 
     /**

@@ -1,6 +1,6 @@
 import { Head, Link, router, usePage } from '@inertiajs/react'
 import { Input } from '@/components/ui/input';
-import { Search } from 'lucide-react';
+import { Pencil, Search, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
@@ -120,14 +120,14 @@ export default function PostsIndex({posts}: {posts: Props}) {
                                                     </Badge>
                                                 )}
                                             </TableCell>
-                                            <TableCell className='space-x-1'>
-                                                <Button asChild size={'sm'}>
-                                                    <Link href={`/posts/${post.id}/edit`} prefetch>
-                                                        Modifier
+                                            <TableCell className="text-right space-x-2">
+                                                <Button variant="ghost" size="icon" asChild>
+                                                    <Link href={`/posts/${post.id}/edit`}>
+                                                        <Pencil className="h-4 w-4" />
                                                     </Link>
                                                 </Button>
-                                                <Button size={'sm'} variant={'destructive'}>
-                                                    Supprimer
+                                                <Button variant="ghost" size="icon">
+                                                    <Trash2 className="h-4 w-4 text-destructive" />
                                                 </Button>
                                             </TableCell>
                                         </TableRow>
