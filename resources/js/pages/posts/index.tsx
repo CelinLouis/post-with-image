@@ -1,11 +1,61 @@
-import { Head, Link } from '@inertiajs/react';
-import { PlaceholderPattern } from '@/components/ui/placeholder-pattern';
+import { Head, Link, router, usePage } from '@inertiajs/react'
 import { Input } from '@/components/ui/input';
 import { Search } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import React, { useEffect, useRef } from 'react';
+import { toast } from 'sonner';
+import { Badge } from '@/components/ui/badge';
+import debounce from 'lodash/debounce';
+import InertiaPagination from '@/components/inertia-pagination';
 
-export default function Posts() {
+
+interface LinksType {
+    url: string;
+    label: string;
+    active: boolean;
+}
+
+interface PostType {
+    id: number;
+    title: string;
+    category: string;
+    status: string;
+    content: String;
+    image: string;
+}
+
+interface Props {
+    data: PostType[];
+    links: LinksType[];
+    from: number;
+    to: number;
+    total: number;
+}
+
+export default function PostsIndex({posts}: {posts: Props}) {
+    console.log(posts);
+
+    const {flash} = usePage<{flash: {message?: string}}>().props;
+
+    useEffect(() => {
+        if (flash.message) {
+            toast.success(flash.message)
+        }
+    }, [flash.message]);
+
+    const handleSearch = useRef(
+        debounce((query: string) => {
+            router.get('/posts', {search: query}, { preserveState: true, replace: true})
+        }, 500),
+    ).current;
+
+    function onSearchChange(e:React.ChangeEvent<HTMLInputElement>) {
+        const query = e.target.value;
+        handleSearch(query);
+    }
+
     return (
         <>
             <Head title="Posts" />
@@ -19,6 +69,7 @@ export default function Posts() {
                             id='search'
                             className='peer ps-9' placeholder='Votre recherche ...'
                             type='search'
+                            onChange={onSearchChange}
                             />
                             <div className='text-muted-foreground/80 pointer-events-none absolute
                             inset-y-0 start-0 flex items-center justify-center ps-3
@@ -36,9 +87,57 @@ export default function Posts() {
 
                     <Card>
                         <CardContent>
+                            <Table>
+                                <TableHeader>
+                                    <TableRow>
+                                        <TableHead>#</TableHead>
+                                        <TableHead>Image</TableHead>
+                                        <TableHead>Titre</TableHead>
+                                        <TableHead>Contenue</TableHead>
+                                        <TableHead>Categorie</TableHead>
+                                        <TableHead>Status</TableHead>
+                                        <TableHead>Actions</TableHead>
+                                    </TableRow>
+                                </TableHeader>
+                                <TableBody>
+                                    {posts.data?.map((post, index) => (
+                                        <TableRow key={post.id}>
+                                            <TableCell>{index + 1}</TableCell>
+                                            <TableCell>
+                                                <img src={`/storage/${post.image}`} alt={post.title} className='w-14 h-11 object-cover rounded'/>
+                                            </TableCell>
+                                            <TableCell>{post.title}</TableCell>
+                                            <TableCell>{post.content.substring(0, 50)}</TableCell>
+                                            <TableCell>{post.category}</TableCell>
+                                            <TableCell>
+                                                {post.status == '0' ? (
+                                                    <Badge className='bg-red-600 font-semibold'>
+                                                        Desactiver
+                                                    </Badge>
+                                                ) : (
+                                                    <Badge className='bg-green-600 font-semibold'>
+                                                        Activer
+                                                    </Badge>
+                                                )}
+                                            </TableCell>
+                                            <TableCell className='space-x-1'>
+                                                <Button asChild size={'sm'}>
+                                                    <Link href={`/posts/${post.id}/edit`} prefetch>
+                                                        Modifier
+                                                    </Link>
+                                                </Button>
+                                                <Button size={'sm'} variant={'destructive'}>
+                                                    Supprimer
+                                                </Button>
+                                            </TableCell>
+                                        </TableRow>
+                                    ))}
 
+                                </TableBody>
+                            </Table>
                         </CardContent>
                     </Card>
+                    <InertiaPagination posts={posts}/>
                 </div>
 
             </div>
@@ -46,7 +145,7 @@ export default function Posts() {
     );
 }
 
-Posts.layout = {
+PostsIndex.layout = {
     breadcrumbs: [
         {
             title: 'Posts',
