@@ -56,6 +56,12 @@ export default function PostsIndex({posts}: {posts: Props}) {
         handleSearch(query);
     }
 
+    function handleDeletePost(id: number){
+        if (confirm('Supprimer ce post ?')) {
+            router.delete(`/posts/${id}`);
+        }
+    }
+
     return (
         <>
             <Head title="Posts" />
@@ -126,7 +132,8 @@ export default function PostsIndex({posts}: {posts: Props}) {
                                                         <Pencil className="h-4 w-4" />
                                                     </Link>
                                                 </Button>
-                                                <Button variant="ghost" size="icon">
+                                                <Button variant="ghost" size="icon"
+                                                onClick={() => handleDeletePost(post.id)}>
                                                     <Trash2 className="h-4 w-4 text-destructive" />
                                                 </Button>
                                             </TableCell>
